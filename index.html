@@ -3,34 +3,88 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.3.0/css/all.min.css" />
-  <link rel="stylesheet" href="style.css" />
-  <link rel="icon" type="image/svg+xml"
-  href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23030712'/%3E%3Crect x='10' y='10' width='44' height='44' rx='6' fill='none' stroke='%2338bdf8' stroke-width='5'/%3E%3Crect x='18' y='18' width='10' height='10' fill='%2338bdf8'/%3E%3Crect x='36' y='18' width='10' height='10' fill='%2338bdf8'/%3E%3Crect x='18' y='36' width='10' height='10' fill='%2338bdf8'/%3E%3Crect x='36' y='36' width='10' height='10' fill='%2338bdf8'/%3E%3Cline x1='10' y1='32' x2='54' y2='32' stroke='%23facc15' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
-  <title>QR Code</title>
+  <meta name="color-scheme" content="dark light" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <link rel="stylesheet" href="style.css">
+  <title>QR Code Reader</title>
 </head>
 
 <body>
   <div class="wrapper">
-    <form action="#">
-      <input type="file" hidden />
-      <img alt="QR preview" />
-      <div class="content">
-        <i class="fa-solid fa-cloud-arrow-up"></i>
-        <p>Upload QR Code To Read</p>
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo" aria-label="QR logo">
+    <i class="fa-solid fa-qrcode" aria-hidden="true"></i>
+    </div>
+        <div>
+          <h1>QR Code Reader</h1>
+          <p class="sub">
+            Upload • Drag & Drop • Paste (Ctrl+V) • Camera Scan (if supported)<br/>
+            Works fully local except image decode fallback uses QRServer API.
+          </p>
+        </div>
       </div>
-    </form>
 
-    <div class="details">
-      <textarea spellcheck="false" disabled></textarea>
-      <div class="buttons">
-        <button class="close" type="button">Close</button>
-        <button class="copy" type="button">Copy Text</button>
+      <div class="pill" id="statusPill"><i class="fa-solid fa-circle"></i><span id="statusText">Ready</span></div>
+    </div>
+
+    <div class="grid">
+      <!-- LEFT: INPUT -->
+      <div class="card">
+        <div class="drop" id="drop">
+          <input id="file" type="file" accept="image/*" hidden />
+
+          <img class="preview" id="preview" alt="QR preview"/>
+
+          <video id="video" autoplay playsinline></video>
+
+          <div class="content" id="dropContent">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <p>
+              <b>Click</b> to upload an image, <b>drop</b> it here, or <b>paste</b> from clipboard (Ctrl+V).<br/>
+              You can also scan from <b>camera</b> if your browser supports it.
+            </p>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="openBtn" type="button"><i class="fa-solid fa-folder-open"></i>Upload</button>
+          <button id="cameraBtn" type="button"><i class="fa-solid fa-camera"></i>Camera</button>
+          <button id="stopCamBtn" type="button" disabled><i class="fa-solid fa-circle-stop"></i>Stop</button>
+          <button class="danger" id="resetBtn" type="button"><i class="fa-solid fa-trash"></i>Reset</button>
+        </div>
+
+        <div class="meta">
+          <div class="tag" id="supportTag"><i class="fa-solid fa-microchip"></i><span>Detector: checking…</span></div>
+          <div class="tag" id="sourceTag"><i class="fa-solid fa-image"></i><span>Source: —</span></div>
+        </div>
+      </div>
+
+      <!-- RIGHT: OUTPUT -->
+      <div class="card">
+        <label style="display:block;color:var(--muted);font-size:12px;font-weight:800;margin-bottom:8px;">Decoded text</label>
+        <textarea id="out" spellcheck="false" placeholder="Result will appear here…" readonly></textarea>
+
+        <div class="actions" style="margin-top:10px;">
+          <button id="copyBtn" type="button"><i class="fa-solid fa-copy"></i>Copy</button>
+          <button id="openLinkBtn" type="button" disabled><i class="fa-solid fa-arrow-up-right-from-square"></i>Open Link</button>
+        </div>
+
+        <div class="meta">
+          <div class="tag" id="typeTag"><i class="fa-solid fa-tag"></i><span>Type: —</span></div>
+          <div class="tag" id="lenTag"><i class="fa-solid fa-align-left"></i><span>Length: 0</span></div>
+        </div>
+
+        <p class="sub" style="margin-top:10px">
+          Safety note: if the QR is a link, make sure you trust it before opening.
+        </p>
       </div>
     </div>
   </div>
 
+  <div class="toast" id="toast"></div>
+
   <script src="index.js"></script>
+
 </body>
 </html>
-
